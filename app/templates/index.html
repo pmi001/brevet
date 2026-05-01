@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soutien scolaire 3e</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="{{ url_for('static', filename='soutien.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <p class="brand-kicker">Soutien scolaire</p>
+        <h1>Classe de {{ grade_label }}</h1>
+        <p>Navigation matière → thème → activité. Tout est généré à la demande par Mistral Large.</p>
+      </div>
+
+      <section class="nav-group">
+        <h2>Matières</h2>
+        <div id="subject-nav" class="nav-list"></div>
+      </section>
+
+      <section class="nav-group">
+        <h2>Thèmes du programme</h2>
+        <div id="theme-nav" class="nav-list nav-list-secondary"></div>
+      </section>
+    </aside>
+
+    <main class="workspace">
+      <div class="workspace-topbar">
+        <header class="workspace-header">
+          <div>
+            <p class="eyebrow">Parcours guidé pour la {{ grade_label }}</p>
+            <h2 id="workspace-title">Choisis une matière</h2>
+            <p id="workspace-subtitle">Puis sélectionne un thème du programme pour démarrer le soutien.</p>
+          </div>
+          <div class="workspace-header-actions">
+            <div class="status-chip" id="workspace-status">Prêt</div>
+            <button type="button" class="secondary-btn sidebar-toggle" id="sidebar-toggle">Masquer le plan</button>
+          </div>
+        </header>
+
+        <section class="tabs" aria-label="Onglets de contenu">
+          <button type="button" class="tab-btn active" data-tab="course" id="tab-course">Rappels de cours</button>
+          <button type="button" class="tab-btn" data-tab="revision" id="tab-revision">Révisions</button>
+          <button type="button" class="tab-btn" data-tab="exercise" id="tab-exercise">Exercices</button>
+        </section>
+      </div>
+
+      <section id="panel-course" class="tab-panel active" data-panel="course">
+        <div class="conversation-card">
+          <div id="course-output" class="chat-thread">
+            <div class="empty-state">Sélectionne une matière et un thème pour commencer.</div>
+          </div>
+          <div class="composer">
+            <textarea id="course-request" placeholder="Pose une question sur ce thème. Ex. : Explique-moi ce thème simplement, puis donne un exemple."></textarea>
+            <div class="quick-actions" aria-label="Actions rapides cours">
+              <button type="button" class="quick-btn" data-course-preset="Explique simplement">Explique simplement</button>
+              <button type="button" class="quick-btn" data-course-preset="Fais une fiche mémo">Fiche mémo</button>
+              <button type="button" class="quick-btn" data-course-preset="Donne un exemple">Donne un exemple</button>
+              <button type="button" class="quick-btn" data-course-preset="Je révise pour un contrôle">Réviser un contrôle</button>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="primary-btn" id="course-generate">Répondre</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-revision" class="tab-panel" data-panel="revision">
+        <div class="revision-workflow">
+          <div class="revision-workflow-head">
+            <div>
+              <p class="revision-kicker">Révisions guidées</p>
+              <h3>Démarrer, répondre, corriger</h3>
+              <p>Un questionnaire de 20 questions sur le thème étudié, avec QCM et réponses courtes, pour vérifier les acquis.</p>
+            </div>
+            <div class="revision-progress-wrap">
+              <div class="revision-stepper" aria-label="Progression des révisions">
+                <span class="revision-step" data-revision-step="start">1. Start</span>
+                <span class="revision-step" data-revision-step="answer">2. Répondre</span>
+                <span class="revision-step" data-revision-step="correct">3. Corriger</span>
+              </div>
+              <div class="revision-progress-track" aria-hidden="true">
+                <span id="revision-progress-bar"></span>
+              </div>
+              <div class="revision-progress-meta">
+                <span id="revision-progress-label">0 / 20 répondues</span>
+                <span id="revision-progress-state">Prêt</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="revision-workflow-body">
+            <div class="content-card revision-stage" id="revision-output">
+              Le questionnaire apparaîtra ici.
+            </div>
+
+            <div class="revision-actions-row">
+              <button type="button" class="primary-btn" id="revision-generate">Démarrer le questionnaire</button>
+              <button type="button" class="secondary-btn" id="revision-correct">Corriger mes réponses</button>
+            </div>
+
+            <div class="content-card revision-stage" id="revision-results">
+              Les résultats apparaîtront ici.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-exercise" class="tab-panel" data-panel="exercise">
+        <div class="panel-grid">
+          <div class="card">
+            <h3>Demande d'entraînement</h3>
+            <p>Tu peux préciser un niveau, un nombre d'exercices ou un type de question.</p>
+            <textarea id="exercise-request" placeholder="Ex. : Donne-moi 3 exercices progressifs, niveau facile puis moyen."></textarea>
+            <div class="quick-actions" aria-label="Actions rapides exercices">
+              <button type="button" class="quick-btn" data-exercise-preset="3 exercices progressifs">3 exercices</button>
+              <button type="button" class="quick-btn" data-exercise-preset="Niveau facile">Facile</button>
+              <button type="button" class="quick-btn" data-exercise-preset="Niveau brevet">Brevet</button>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="primary-btn" id="exercise-generate">Générer les exercices</button>
+            </div>
+          </div>
+
+          <div class="content-card" id="exercise-output">
+            Les exercices apparaîtront ici.
+          </div>
+        </div>
+
+        <div class="panel-grid panel-grid-secondary">
+          <div class="card">
+            <h3>Ta réponse</h3>
+            <p>Écris ici ta réponse à l'exercice affiché pour demander une correction.</p>
+            <textarea id="exercise-answer" placeholder="Ex. : J'obtiens x = 4 car ..."></textarea>
+            <div class="quick-actions" aria-label="Aides progressives">
+              <button type="button" class="quick-btn" data-hint-level="1">Indice 1</button>
+              <button type="button" class="quick-btn" data-hint-level="2">Indice 2</button>
+              <button type="button" class="quick-btn" data-hint-level="3">Indice 3</button>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="secondary-btn" id="exercise-correct">Corriger ma réponse</button>
+            </div>
+          </div>
+
+          <div class="content-card" id="exercise-correction">
+            Les corrections et évaluations apparaîtront ici.
+          </div>
+        </div>
+
+        <div class="panel-grid panel-grid-secondary">
+          <div class="card">
+            <h3>Aide progressive</h3>
+            <p>Les indices affichés ici restent courts et n'affichent pas la réponse complète.</p>
+            <div class="card-actions">
+              <button type="button" class="secondary-btn" id="exercise-hint">Demander un indice</button>
+            </div>
+          </div>
+
+          <div class="content-card" id="exercise-hint-output">
+            Les indices apparaîtront ici.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script id="catalog-data" type="application/json">{{ catalog | tojson }}</script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@11.1.1/marked.min.js" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/expr-eval@2.0.2/dist/bundle.umd.min.js" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous" defer></script>
+  <script src="{{ url_for('static', filename='soutien.js') }}" defer></script>
+</body>
+</html>

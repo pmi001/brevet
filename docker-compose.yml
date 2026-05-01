@@ -1,0 +1,17 @@
+services:
+  soutien-scolaire:
+    build: .
+    container_name: soutien-scolaire-3e
+    env_file:
+      - .env
+    environment:
+      PORT: 8000
+      FLASK_DEBUG: "0"
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz').read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
